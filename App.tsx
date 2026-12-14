@@ -1,25 +1,23 @@
-import { StyleSheet, Text, View } from 'react-native';
+import React from 'react';
+import { StatusBar } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { Provider } from 'react-redux';
+import { RootNavigator } from './src/navigation/RootNavigator';
+import { store } from './src/store';
+import { colors } from './src/theme/tokens';
 
 function App() {
   return (
-    <View style={styles.container}>
-      <Text style={styles.text}>Welcome to chat app</Text>
-    </View>
+    <Provider store={store}>
+      <SafeAreaProvider style={{ backgroundColor: colors.background }}>
+        <StatusBar barStyle="light-content" />
+        <NavigationContainer>
+          <RootNavigator />
+        </NavigationContainer>
+      </SafeAreaProvider>
+    </Provider>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#161b47',
-    textAlign: 'center',
-  },
-  text: {
-    color: '#fff',
-    fontSize: 20,
-  },
-});
 
 export default App;
