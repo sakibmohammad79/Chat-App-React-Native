@@ -1,21 +1,12 @@
 import React from 'react';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppButton } from '../../components/ui/AppButton';
+import { UserAvatar } from '../../components/ui/UserAvatar';
+import type { AppScreenProps } from '../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { logoutUser } from '../../store/slices/authSlice';
 import { colors, radius, spacing, typography } from '../../theme/tokens';
-
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) {
-    return '?';
-  }
-  if (parts.length === 1) {
-    return parts[0].slice(0, 2).toUpperCase();
-  }
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-}
 
 function formatJoinedDate(isoDate: string): string {
   const parsed = new Date(isoDate);
@@ -29,7 +20,7 @@ function formatJoinedDate(isoDate: string): string {
   });
 }
 
-export function HomeScreen() {
+export function HomeScreen({ navigation }: AppScreenProps<'Profile'>) {
   const dispatch = useAppDispatch();
   const { user, logoutStatus } = useAppSelector(state => state.auth);
   const isLoggingOut = logoutStatus === 'loading';
@@ -43,58 +34,85 @@ export function HomeScreen() {
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}>
-        <View style={styles.headerRow}>
-          <View>
-            <Text style={styles.greetingLabel}>Signed in as</Text>
-            <Text style={styles.headerTitle}>{user.name}</Text>
+        <View style={styles.topSection}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
+            hitSlop={8}
+            onPress={() => navigation.goBack()}
+            style={({ pressed }) => [
+              styles.backButton,
+              pressed && styles.backPressed,
+            ]}>
+            <Text style={styles.backText}>← Chats</Text>
+          </Pressable>
+
+          <View style={styles.headerRow}>
+            <View style={styles.headerText}>
+              <Text style={styles.greetingLabel}>Signed in as</Text>
+              <Text style={styles.headerTitle} numberOfLines={1}>
+                {user.name}
+              </Text>
+            </View>
+
+            <View style={styles.statusBadge}>
+              <View style={styles.statusDot} />
+              <Text style={styles.statusText}>Online</Text>
+            </View>
           </View>
 
-          <View style={styles.statusBadge}>
-            <View style={styles.statusDot} />
-            <Text style={styles.statusText}>Online</Text>
-          </View>
-        </View>
+          <View style={styles.profileCard}>
+            <View style={styles.avatarRow}>
+              <UserAvatar
+                name={user.name}
+                avatar={user.avatar}
+                size={56}
+                showOnlineDot
+                isOnline={user.isOnline}
+              />
 
-        <View style={styles.profileCard}>
-          <View style={styles.avatarRow}>
-            {user.avatar ? (
-              <Image source={{ uri: user.avatar }} style={styles.avatarImage} />
-            ) : (
-              <View style={styles.avatarFallback}>
-                <Text style={styles.avatarInitials}>
-                  {getInitials(user.name)}
-                </Text>
+              <View style={styles.identityText}>
+                <Text style={styles.userName}>{user.name}</Text>
+                <Text style={styles.userEmail}>{user.email}</Text>
               </View>
-            )}
-
-            <View style={styles.identityText}>
-              <Text style={styles.userName}>{user.name}</Text>
-              <Text style={styles.userEmail}>{user.email}</Text>
             </View>
-          </View>
 
-          <View style={styles.divider} />
+            <View style={styles.divider} />
 
-          <View style={styles.metaRow}>
-            <Text style={styles.metaLabel}>Account ID</Text>
-            <Text style={styles.metaValue} numberOfLines={1}>
-              {user.id}
-            </Text>
-          </View>
-
-          <View style={styles.metaRow}>
-            <Text style={styles.metaLabel}>Member Since</Text>
-            <Text style={styles.metaValue}>
-              {formatJoinedDate(user.createdAt)}
-            </Text>
-          </View>
-
-          {user.bio ? (
-            <View style={styles.metaColumn}>
-              <Text style={styles.metaLabel}>Bio</Text>
-              <Text style={styles.bioText}>{user.bio}</Text>
+            <View style={styles.metaRow}>
+              <Text style={styles.metaLabel}>Account ID</Text>
+              <Text style={styles.metaValue} numberOfLines={1}>
+                {user.id}
+              </Text>
             </View>
-          ) : null}
+
+            <View style={styles.metaRow}>
+              <Text style={styles.metaLabel}>Member Since</Text>
+              <Text style={styles.metaValue}>
+                {formatJoinedDate(user.createdAt)}
+              </Text>
+            </View>
+
+            {user.bio ? (
+              <View style={styles.metaColumn}>
+                <Text style={styles.metaLabel}>Bio</Text>
+                <Text style={styles.bioText}>{user.bio}</Text>
+              </View>
+            ) : null}
+          </View>
+
+          <View style={styles.actionsGroup}>
+            <AppButton
+              label="Find People"
+              variant="primary"
+              onPress={() => navigation.navigate('UserSearch')}
+            />
+            <AppButton
+              label="Edit Profile"
+              variant="secondary"
+              onPress={() => navigation.navigate('EditProfile')}
+            />
+          </View>
         </View>
 
         <View style={styles.footer}>
@@ -124,11 +142,34 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xl,
     gap: spacing.xl,
   },
+  topSection: {
+    gap: spacing.xl,
+  },
+  backButton: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: radius.sm,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  backPressed: {
+    backgroundColor: colors.surfaceElevated,
+  },
+  backText: {
+    ...typography.caption,
+    color: colors.textPrimary,
+    fontWeight: '600',
+  },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.md,
+  },
+  headerText: {
+    flex: 1,
   },
   greetingLabel: {
     ...typography.caption,
@@ -174,27 +215,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.lg,
   },
-  avatarImage: {
-    width: 56,
-    height: 56,
-    borderRadius: radius.full,
-    backgroundColor: colors.surfaceElevated,
-  },
-  avatarFallback: {
-    width: 56,
-    height: 56,
-    borderRadius: radius.full,
-    backgroundColor: colors.primarySoft,
-    borderWidth: 1,
-    borderColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarInitials: {
-    color: colors.primary,
-    fontSize: 20,
-    fontWeight: '700',
-  },
   identityText: {
     flex: 1,
     gap: 2,
@@ -238,6 +258,9 @@ const styles = StyleSheet.create({
     ...typography.body,
     color: colors.textSecondary,
     fontSize: 14,
+  },
+  actionsGroup: {
+    gap: spacing.md,
   },
   footer: {
     marginTop: spacing.lg,

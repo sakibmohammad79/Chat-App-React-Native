@@ -10,6 +10,7 @@ import {
   saveAccessToken,
   setMemoryAccessToken,
 } from '../../services/tokenStorage';
+import { updateMyAvatar, updateMyProfile } from './userSlice';
 import type {
   AuthResponseData,
   AuthUser,
@@ -192,6 +193,12 @@ const authSlice = createSlice({
         state.accessToken = null;
         state.isAuthenticated = false;
         state.error = null;
+      })
+      .addCase(updateMyProfile.fulfilled, (state, action) => {
+        state.user = action.payload;
+      })
+      .addCase(updateMyAvatar.fulfilled, (state, action) => {
+        state.user = action.payload;
       });
   },
 });
