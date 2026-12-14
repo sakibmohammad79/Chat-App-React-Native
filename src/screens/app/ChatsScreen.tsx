@@ -25,6 +25,9 @@ export function ChatsScreen({ navigation }: AppScreenProps<'Chats'>) {
   const { items, listStatus, listError } = useAppSelector(
     state => state.conversation,
   );
+  const connectionStatus = useAppSelector(
+    state => state.realtime.connectionStatus,
+  );
 
   useFocusEffect(
     useCallback(() => {
@@ -98,7 +101,14 @@ export function ChatsScreen({ navigation }: AppScreenProps<'Chats'>) {
           </Pressable>
           <View>
             <Text style={styles.headerTitle}>Chats</Text>
-            <Text style={styles.headerSubtitle}>{user.name}</Text>
+            <Text style={styles.headerSubtitle}>
+              {user.name} ·{' '}
+              {connectionStatus === 'connected'
+                ? 'Live'
+                : connectionStatus === 'connecting'
+                  ? 'Connecting...'
+                  : 'Offline'}
+            </Text>
           </View>
         </View>
 

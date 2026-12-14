@@ -182,6 +182,52 @@ const messageSlice = createSlice({
         bucket.items[idx] = action.payload.message;
       }
     },
+    deleteSocketMessage(
+      state,
+      action: PayloadAction<{ conversationId: string; messageId: string }>,
+    ) {
+      const bucket = state.byConversation[action.payload.conversationId];
+      if (!bucket) {
+        return;
+      }
+      const msg = bucket.items.find(m => m.id === action.payload.messageId);
+      if (msg) {
+        msg.isDeleted = true;
+        msg.content = 'This message was deleted';
+        msg.reactions = [];
+      }
+    },
+    toggleSocketReaction(
+      state,
+      action: PayloadAction<{
+        messageId: string;
+        action: 'added' | 'removed';
+        emoji: string;
+        userId: string;
+      }>,
+    ) {
+      const { messageId, action: reactAction, emoji, userId } = action.payload;
+      for (const bucket of Object.values(state.byConversation)) {
+        const msg = bucket.items.find(m => m.id === messageId);
+        if (!msg) {
+          continue;
+        }
+        if (reactAction === 'removed') {
+          msg.reactions = msg.reactions.filter(
+            r => !(r.userId === userId && r.emoji === emoji),
+          );
+        } else if (
+          !msg.reactions.some(r => r.userId === userId && r.emoji === emoji)
+        ) {
+          msg.reactions.push({
+            id: `socket-${userId}-${emoji}-${Date.now()}`,
+            emoji,
+            userId,
+            user: { id: userId, name: '' },
+          });
+        }
+      }
+    },
   },
   extraReducers: builder => {
     builder
@@ -311,7 +357,12 @@ const messageSlice = createSlice({
   },
 });
 
-export const { receiveSocketMessage, updateSocketMessage } =
-  messageSlice.actions;
+export const {
+  receiveSocketMessage,
+  updateSocketMessage,
+  deleteSocketMessage,
+  toggleSocketReaction,
+} = messageSlice.actions;
 
 export const messageReducer = messageSlice.reducer;
+

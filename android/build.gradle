@@ -19,3 +19,13 @@ buildscript {
 }
 
 apply plugin: "com.facebook.react.rootproject"
+
+subprojects { subproject ->
+    subproject.plugins.withId("com.android.library") {
+        subproject.androidComponents {
+            finalizeDsl { extension ->
+                extension.compileSdk = rootProject.ext.compileSdkVersion
+            }
+        }
+    }
+}

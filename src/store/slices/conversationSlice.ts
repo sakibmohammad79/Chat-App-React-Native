@@ -1,4 +1,8 @@
-import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+import {
+  createAsyncThunk,
+  createSlice,
+  type PayloadAction,
+} from '@reduxjs/toolkit';
 import { conversationApi } from '../../api/conversationApi';
 import type {
   AddMembersRequest,
@@ -6,6 +10,7 @@ import type {
   CreateGroupRequest,
   UpdateGroupRequest,
 } from '../../types/conversation.types';
+import type { Message } from '../../types/message.types';
 import { parseApiError, type ParsedApiError } from '../../utils/apiError';
 
 export interface ConversationState {
@@ -158,7 +163,68 @@ export const markConversationRead = createAsyncThunk<
 const conversationSlice = createSlice({
   name: 'conversation',
   initialState,
-  reducers: {},
+  reducers: {
+    updateMemberPresence(
+      state,
+      action: PayloadAction<{
+        userId: string;
+        isOnline: boolean;
+        lastSeen?: string;
+      }>,
+    ) {
+      const { userId, isOnline, lastSeen } = action.payload;
+      for (const conv of state.items) {
+        for (const member of conv.members) {
+          if (member.user.id === userId) {
+            member.user.isOnline = isOnline;
+            if (lastSeen) {
+              member.user.lastSeen = lastSeen;
+            }
+          }
+        }
+      }
+    },
+    applySocketNewMessage(
+      state,
+      action: PayloadAction<{
+        conversationId: string;
+        message: Message;
+        isActiveConversation: boolean;
+        currentUserId?: string;
+      }>,
+    ) {
+      const {
+        conversationId,
+        message,
+        isActiveConversation,
+        currentUserId,
+      } = action.payload;
+      const idx = state.items.findIndex(c => c.id === conversationId);
+      if (idx < 0) {
+        return;
+      }
+      const conv = state.items[idx];
+      conv.messages = [
+        {
+          id: message.id,
+          content: message.content,
+          type: message.type,
+          createdAt: message.createdAt,
+          sender: message.sender,
+        },
+      ];
+      conv.updatedAt = message.createdAt;
+      if (
+        !isActiveConversation &&
+        currentUserId &&
+        message.sender.id !== currentUserId
+      ) {
+        conv.unreadCount = (conv.unreadCount ?? 0) + 1;
+      }
+      state.items.splice(idx, 1);
+      state.items.unshift(conv);
+    },
+  },
   extraReducers: builder => {
     builder
       .addCase(fetchConversations.pending, (state, action) => {
@@ -335,6 +401,9 @@ const conversationSlice = createSlice({
       );
   },
 });
+
+export const { updateMemberPresence, applySocketNewMessage } =
+  conversationSlice.actions;
 
 export const conversationReducer = conversationSlice.reducer;
 

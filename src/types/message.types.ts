@@ -76,3 +76,4 @@ export interface ToggleReactionResponse {
   action: 'added' | 'removed';
   emoji: string;
 }
+

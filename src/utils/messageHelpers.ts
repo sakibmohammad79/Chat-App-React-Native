@@ -66,3 +66,4 @@ export function canDeleteMessage(
   }
   return message.sender.id === currentUserId || isGroupAdmin;
 }
+
