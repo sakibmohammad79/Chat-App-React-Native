@@ -76,7 +76,11 @@ export function AppInput({
         ) : null}
       </View>
 
-      {error ? <Text style={styles.errorText}>{error}</Text> : null}
+      {error ? (
+        <Text accessibilityLiveRegion="polite" style={styles.errorText}>
+          {error}
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -105,6 +109,7 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     fontSize: 15,
     paddingVertical: spacing.md,
+    includeFontPadding: false,
   },
   toggleButton: {
     paddingHorizontal: spacing.sm,
@@ -119,6 +124,7 @@ const styles = StyleSheet.create({
     ...typography.caption,
     color: colors.primary,
     fontWeight: '600',
+    includeFontPadding: false,
   },
   errorText: {
     ...typography.caption,

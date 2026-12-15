@@ -1,10 +1,19 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
-import { AuthScreenLayout } from '../../components/auth/AuthScreenLayout';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppButton } from '../../components/ui/AppButton';
 import { AppInput } from '../../components/ui/AppInput';
 import { FormErrorBanner } from '../../components/ui/FormErrorBanner';
+import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { UserAvatar } from '../../components/ui/UserAvatar';
 import type { AppScreenProps } from '../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
@@ -156,86 +165,113 @@ export function EditProfileScreen({
   };
 
   return (
-    <AuthScreenLayout
-      title="Edit Profile"
-      subtitle="Update your display name, bio, and profile photo."
-      onBack={() => navigation.goBack()}>
-      <View style={styles.avatarSection}>
-        <UserAvatar name={user.name} avatar={user.avatar} size={84} />
+    <SafeAreaView style={styles.safeArea}>
+      <ScreenHeader title="Edit Profile" onBack={() => navigation.goBack()} />
 
-        <Pressable
-          disabled={isBusy}
-          onPress={handlePickAvatar}
-          style={({ pressed }) => [
-            styles.photoButton,
-            pressed && !isBusy && styles.photoButtonPressed,
-            isBusy && styles.photoButtonDisabled,
-          ]}>
-          <Text style={styles.photoButtonText}>
-            {isUploadingAvatar ? 'Uploading photo...' : 'Change Photo'}
-          </Text>
-        </Pressable>
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}>
+          <View style={styles.avatarSection}>
+            <UserAvatar name={user.name} avatar={user.avatar} size={88} />
 
-        <Text style={styles.photoHint}>JPG, PNG, or WebP up to 2MB</Text>
-      </View>
+            <Pressable
+              disabled={isBusy}
+              onPress={handlePickAvatar}
+              style={({ pressed }) => [
+                styles.photoButton,
+                pressed && !isBusy && styles.photoButtonPressed,
+                isBusy && styles.photoButtonDisabled,
+              ]}>
+              <Text style={styles.photoButtonText}>
+                {isUploadingAvatar ? 'Uploading photo...' : 'Change Photo'}
+              </Text>
+            </Pressable>
 
-      <FormErrorBanner message={formError} />
+            <Text style={styles.photoHint}>JPG, PNG, or WebP up to 2MB</Text>
+          </View>
 
-      {successMessage ? (
-        <View style={styles.successBanner}>
-          <Text style={styles.successText}>{successMessage}</Text>
-        </View>
-      ) : null}
+          <FormErrorBanner message={formError} />
 
-      <AppInput
-        label="Display Name"
-        placeholder="Your name (2-30 characters)"
-        value={name}
-        onChangeText={text => {
-          setName(text);
-          if (errors.name) {
-            setErrors(prev => ({ ...prev, name: undefined }));
-          }
-          setSuccessMessage(null);
-        }}
-        error={errors.name}
-        editable={!isBusy}
-        maxLength={30}
-        autoCapitalize="words"
-      />
+          {successMessage ? (
+            <View style={styles.successBanner}>
+              <Text style={styles.successText}>{successMessage}</Text>
+            </View>
+          ) : null}
 
-      <View style={styles.bioWrapper}>
-        <AppInput
-          label="Bio"
-          placeholder="Tell others a bit about yourself"
-          value={bio}
-          onChangeText={text => {
-            setBio(text);
-            if (errors.bio) {
-              setErrors(prev => ({ ...prev, bio: undefined }));
-            }
-            setSuccessMessage(null);
-          }}
-          error={errors.bio}
-          editable={!isBusy}
-          multiline
-          maxLength={160}
-          style={styles.bioInput}
-        />
-        <Text style={styles.charCount}>{bio.trim().length}/160</Text>
-      </View>
+          <AppInput
+            label="Display Name"
+            placeholder="Your name (2-30 characters)"
+            value={name}
+            onChangeText={text => {
+              setName(text);
+              if (errors.name) {
+                setErrors(prev => ({ ...prev, name: undefined }));
+              }
+              setSuccessMessage(null);
+            }}
+            error={errors.name}
+            editable={!isBusy}
+            maxLength={30}
+            autoCapitalize="words"
+          />
 
-      <AppButton
-        label="Save Changes"
-        onPress={handleSaveProfile}
-        loading={isSavingProfile}
-        disabled={isBusy || !hasProfileChanges}
-      />
-    </AuthScreenLayout>
+          <View style={styles.bioWrapper}>
+            <AppInput
+              label="Bio"
+              placeholder="Tell others a bit about yourself"
+              value={bio}
+              onChangeText={text => {
+                setBio(text);
+                if (errors.bio) {
+                  setErrors(prev => ({ ...prev, bio: undefined }));
+                }
+                setSuccessMessage(null);
+              }}
+              error={errors.bio}
+              editable={!isBusy}
+              multiline
+              maxLength={160}
+              style={styles.bioInput}
+            />
+            <Text style={styles.charCount}>{bio.trim().length}/160</Text>
+          </View>
+
+          <View style={styles.saveWrapper}>
+            <AppButton
+              label="Save Changes"
+              onPress={handleSaveProfile}
+              loading={isSavingProfile}
+              disabled={isBusy || !hasProfileChanges}
+            />
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  flex: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.xl,
+    gap: spacing.lg,
+  },
+  saveWrapper: {
+    marginTop: spacing.xs,
+  },
   avatarSection: {
     alignItems: 'center',
     gap: spacing.sm,

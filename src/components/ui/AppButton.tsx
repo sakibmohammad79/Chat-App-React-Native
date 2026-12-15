@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { colors, radius, spacing, typography } from '../../theme/tokens';
 
-type ButtonVariant = 'primary' | 'secondary';
+type ButtonVariant = 'primary' | 'secondary' | 'danger';
 
 interface AppButtonProps {
   label: string;
@@ -38,13 +38,19 @@ export function AppButton({
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,
-        variant === 'primary' ? styles.primary : styles.secondary,
+        variant === 'primary'
+          ? styles.primary
+          : variant === 'danger'
+            ? styles.danger
+            : styles.secondary,
         pressed && !isDisabled && styles.pressed,
         pressed &&
           !isDisabled &&
           (variant === 'primary'
             ? styles.primaryPressed
-            : styles.secondaryPressed),
+            : variant === 'danger'
+              ? styles.dangerPressed
+              : styles.secondaryPressed),
         isDisabled && styles.disabled,
         style,
       ]}>
@@ -55,9 +61,14 @@ export function AppButton({
         />
       ) : (
         <Text
+          numberOfLines={1}
           style={[
             styles.label,
-            variant === 'primary' ? styles.primaryLabel : styles.secondaryLabel,
+            variant === 'primary'
+              ? styles.primaryLabel
+              : variant === 'danger'
+                ? styles.dangerLabel
+                : styles.secondaryLabel,
           ]}>
           {label}
         </Text>
@@ -88,6 +99,14 @@ const styles = StyleSheet.create({
   secondaryPressed: {
     backgroundColor: colors.surfaceElevated,
   },
+  danger: {
+    backgroundColor: colors.dangerSoft,
+    borderWidth: 1,
+    borderColor: 'rgba(239, 68, 68, 0.45)',
+  },
+  dangerPressed: {
+    backgroundColor: 'rgba(239, 68, 68, 0.22)',
+  },
   pressed: {
     transform: [{ scale: 0.985 }],
   },
@@ -98,12 +117,16 @@ const styles = StyleSheet.create({
     ...typography.body,
     fontSize: 16,
     fontWeight: '600',
+    includeFontPadding: false,
   },
   primaryLabel: {
     color: colors.white,
   },
   secondaryLabel: {
     color: colors.textPrimary,
+  },
+  dangerLabel: {
+    color: colors.danger,
   },
 });
 

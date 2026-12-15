@@ -1,7 +1,8 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppButton } from '../../components/ui/AppButton';
+import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { UserAvatar } from '../../components/ui/UserAvatar';
 import type { AppScreenProps } from '../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
@@ -31,49 +32,39 @@ export function HomeScreen({ navigation }: AppScreenProps<'Profile'>) {
 
   return (
     <SafeAreaView style={styles.safeArea}>
+      <ScreenHeader
+        title="Profile"
+        backLabel="Chats"
+        onBack={() => navigation.goBack()}
+        rightSlot={
+          <View style={styles.statusBadge}>
+            <View style={styles.statusDot} />
+            <Text style={styles.statusText}>Online</Text>
+          </View>
+        }
+      />
+
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}>
         <View style={styles.topSection}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Go back"
-            hitSlop={8}
-            onPress={() => navigation.goBack()}
-            style={({ pressed }) => [
-              styles.backButton,
-              pressed && styles.backPressed,
-            ]}>
-            <Text style={styles.backText}>← Chats</Text>
-          </Pressable>
-
-          <View style={styles.headerRow}>
-            <View style={styles.headerText}>
-              <Text style={styles.greetingLabel}>Signed in as</Text>
-              <Text style={styles.headerTitle} numberOfLines={1}>
-                {user.name}
-              </Text>
-            </View>
-
-            <View style={styles.statusBadge}>
-              <View style={styles.statusDot} />
-              <Text style={styles.statusText}>Online</Text>
-            </View>
-          </View>
-
           <View style={styles.profileCard}>
             <View style={styles.avatarRow}>
               <UserAvatar
                 name={user.name}
                 avatar={user.avatar}
-                size={56}
+                size={60}
                 showOnlineDot
                 isOnline={user.isOnline}
               />
 
               <View style={styles.identityText}>
-                <Text style={styles.userName}>{user.name}</Text>
-                <Text style={styles.userEmail}>{user.email}</Text>
+                <Text style={styles.userName} numberOfLines={1}>
+                  {user.name}
+                </Text>
+                <Text style={styles.userEmail} numberOfLines={1}>
+                  {user.email}
+                </Text>
               </View>
             </View>
 
@@ -94,10 +85,13 @@ export function HomeScreen({ navigation }: AppScreenProps<'Profile'>) {
             </View>
 
             {user.bio ? (
-              <View style={styles.metaColumn}>
-                <Text style={styles.metaLabel}>Bio</Text>
-                <Text style={styles.bioText}>{user.bio}</Text>
-              </View>
+              <>
+                <View style={styles.divider} />
+                <View style={styles.metaColumn}>
+                  <Text style={styles.metaLabel}>Bio</Text>
+                  <Text style={styles.bioText}>{user.bio}</Text>
+                </View>
+              </>
             ) : null}
           </View>
 
@@ -118,7 +112,7 @@ export function HomeScreen({ navigation }: AppScreenProps<'Profile'>) {
         <View style={styles.footer}>
           <AppButton
             label="Sign Out"
-            variant="secondary"
+            variant="danger"
             loading={isLoggingOut}
             disabled={isLoggingOut}
             onPress={() => dispatch(logoutUser())}
@@ -138,47 +132,12 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: 'space-between',
     paddingHorizontal: spacing.xl,
-    paddingTop: spacing.xl,
+    paddingTop: spacing.md,
     paddingBottom: spacing.xl,
     gap: spacing.xl,
   },
   topSection: {
     gap: spacing.xl,
-  },
-  backButton: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.sm,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  backPressed: {
-    backgroundColor: colors.surfaceElevated,
-  },
-  backText: {
-    ...typography.caption,
-    color: colors.textPrimary,
-    fontWeight: '600',
-  },
-  headerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.md,
-  },
-  headerText: {
-    flex: 1,
-  },
-  greetingLabel: {
-    ...typography.caption,
-    color: colors.textSecondary,
-  },
-  headerTitle: {
-    ...typography.title,
-    color: colors.textPrimary,
-    marginTop: 2,
   },
   statusBadge: {
     flexDirection: 'row',
@@ -201,6 +160,7 @@ const styles = StyleSheet.create({
     ...typography.caption,
     color: colors.textPrimary,
     fontWeight: '600',
+    includeFontPadding: false,
   },
   profileCard: {
     backgroundColor: colors.surface,
@@ -217,11 +177,12 @@ const styles = StyleSheet.create({
   },
   identityText: {
     flex: 1,
+    minWidth: 0,
     gap: 2,
   },
   userName: {
     ...typography.body,
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: '700',
     color: colors.textPrimary,
   },

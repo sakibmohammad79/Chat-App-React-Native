@@ -5,11 +5,12 @@ import {
   Pressable,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FormErrorBanner } from '../../components/ui/FormErrorBanner';
+import { ScreenHeader } from '../../components/ui/ScreenHeader';
+import { SearchInput } from '../../components/ui/SearchInput';
 import { UserAvatar } from '../../components/ui/UserAvatar';
 import type { AppScreenProps } from '../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
@@ -136,43 +137,16 @@ export function UserSearchScreen({ navigation }: AppScreenProps<'UserSearch'>) {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <View style={styles.header}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-          hitSlop={8}
-          onPress={() => navigation.goBack()}
-          style={({ pressed }) => [
-            styles.backButton,
-            pressed && styles.backPressed,
-          ]}>
-          <Text style={styles.backText}>← Back</Text>
-        </Pressable>
-
-        <Text style={styles.headerTitle}>Find People</Text>
-      </View>
+      <ScreenHeader title="Find People" onBack={() => navigation.goBack()} />
 
       <View style={styles.searchSection}>
-        <View style={styles.searchInputBox}>
-          <TextInput
-            value={queryText}
-            onChangeText={setQueryText}
-            placeholder="Search by name or email"
-            placeholderTextColor={colors.textMuted}
-            autoCapitalize="none"
-            autoCorrect={false}
-            returnKeyType="search"
-            style={styles.searchInput}
-          />
-          {queryText.length > 0 ? (
-            <Pressable
-              hitSlop={8}
-              onPress={() => setQueryText('')}
-              style={styles.clearButton}>
-              <Text style={styles.clearText}>Clear</Text>
-            </Pressable>
-          ) : null}
-        </View>
+        <SearchInput
+          value={queryText}
+          onChangeText={setQueryText}
+          onClear={() => setQueryText('')}
+          placeholder="Search by name or email"
+          returnKeyType="search"
+        />
 
         <FormErrorBanner message={searchError} />
       </View>
@@ -204,66 +178,10 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.md,
-  },
-  backButton: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.sm,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  backPressed: {
-    backgroundColor: colors.surfaceElevated,
-  },
-  backText: {
-    ...typography.caption,
-    color: colors.textPrimary,
-    fontWeight: '600',
-  },
-  headerTitle: {
-    ...typography.title,
-    color: colors.textPrimary,
-  },
   searchSection: {
     paddingHorizontal: spacing.xl,
     gap: spacing.md,
     paddingBottom: spacing.md,
-  },
-  searchInputBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    minHeight: 50,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.lg,
-    gap: spacing.sm,
-  },
-  searchInput: {
-    flex: 1,
-    color: colors.textPrimary,
-    fontSize: 15,
-    paddingVertical: spacing.sm,
-  },
-  clearButton: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    borderRadius: radius.sm,
-    backgroundColor: colors.surfaceElevated,
-  },
-  clearText: {
-    ...typography.caption,
-    color: colors.primary,
-    fontWeight: '600',
   },
   listContent: {
     flexGrow: 1,
@@ -286,6 +204,7 @@ const styles = StyleSheet.create({
   },
   userInfo: {
     flex: 1,
+    minWidth: 0,
     gap: 2,
   },
   userHeaderRow: {
@@ -332,6 +251,7 @@ const styles = StyleSheet.create({
     fontSize: 17,
     fontWeight: '600',
     color: colors.textPrimary,
+    textAlign: 'center',
   },
   emptyText: {
     ...typography.caption,

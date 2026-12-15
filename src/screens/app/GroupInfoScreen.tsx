@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import {
-  ActivityIndicator,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -14,6 +14,8 @@ import { userApi } from '../../api/userApi';
 import { AppButton } from '../../components/ui/AppButton';
 import { AppInput } from '../../components/ui/AppInput';
 import { FormErrorBanner } from '../../components/ui/FormErrorBanner';
+import { ScreenHeader } from '../../components/ui/ScreenHeader';
+import { SearchInput } from '../../components/ui/SearchInput';
 import { UserAvatar } from '../../components/ui/UserAvatar';
 import type { AppScreenProps } from '../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
@@ -196,26 +198,15 @@ export function GroupInfoScreen({
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <View style={styles.header}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-          hitSlop={8}
-          onPress={() => navigation.goBack()}
-          style={({ pressed }) => [
-            styles.backButton,
-            pressed && styles.backPressed,
-          ]}>
-          <Text style={styles.backText}>← Back</Text>
-        </Pressable>
+      <ScreenHeader title="Group Info" onBack={() => navigation.goBack()} />
 
-        <Text style={styles.headerTitle}>Group Info</Text>
-      </View>
-
-      <ScrollView
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}>
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}>
         <View style={styles.heroCard}>
           <UserAvatar
             name={conversation.name || 'Group Chat'}
@@ -267,20 +258,14 @@ export function GroupInfoScreen({
         {isAdmin ? (
           <View style={styles.card}>
             <Text style={styles.cardTitle}>Add Members</Text>
-            <View style={styles.searchBox}>
-              <TextInput
-                value={addQuery}
-                onChangeText={setAddQuery}
-                placeholder="Search user by name or email"
-                placeholderTextColor={colors.textMuted}
-                autoCapitalize="none"
-                autoCorrect={false}
-                style={styles.searchInput}
-              />
-              {isSearching ? (
-                <ActivityIndicator size="small" color={colors.primary} />
-              ) : null}
-            </View>
+            <SearchInput
+              compact
+              value={addQuery}
+              onChangeText={setAddQuery}
+              onClear={() => setAddQuery('')}
+              isLoading={isSearching}
+              placeholder="Search user by name or email"
+            />
 
             {searchCandidates.map(candidate => (
               <View key={candidate.id} style={styles.memberRow}>
@@ -290,8 +275,12 @@ export function GroupInfoScreen({
                   size={38}
                 />
                 <View style={styles.memberInfo}>
-                  <Text style={styles.memberName}>{candidate.name}</Text>
-                  <Text style={styles.memberEmail}>{candidate.email}</Text>
+                  <Text style={styles.memberName} numberOfLines={1}>
+                    {candidate.name}
+                  </Text>
+                  <Text style={styles.memberEmail} numberOfLines={1}>
+                    {candidate.email}
+                  </Text>
                 </View>
                 <Pressable
                   disabled={isActionLoading}
@@ -318,11 +307,13 @@ export function GroupInfoScreen({
                   isOnline={member.user.isOnline}
                 />
                 <View style={styles.memberInfo}>
-                  <Text style={styles.memberName}>
+                  <Text style={styles.memberName} numberOfLines={1}>
                     {member.user.name}
                     {isSelf ? ' (You)' : ''}
                   </Text>
-                  <Text style={styles.memberEmail}>{member.user.email}</Text>
+                  <Text style={styles.memberEmail} numberOfLines={1}>
+                    {member.user.email}
+                  </Text>
                 </View>
 
                 {member.role === 'ADMIN' ? (
@@ -348,13 +339,13 @@ export function GroupInfoScreen({
 
         <AppButton
           label="Leave Group"
-          variant="secondary"
+          variant="danger"
           disabled={isActionLoading}
           loading={isActionLoading}
           onPress={handleLeaveGroup}
-          style={styles.leaveButton}
         />
       </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -364,33 +355,8 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.md,
-  },
-  backButton: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.sm,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  backPressed: {
-    backgroundColor: colors.surfaceElevated,
-  },
-  backText: {
-    ...typography.caption,
-    color: colors.textPrimary,
-    fontWeight: '600',
-  },
-  headerTitle: {
-    ...typography.title,
-    color: colors.textPrimary,
+  flex: {
+    flex: 1,
   },
   content: {
     paddingHorizontal: spacing.xl,
@@ -410,6 +376,7 @@ const styles = StyleSheet.create({
     ...typography.title,
     color: colors.textPrimary,
     marginTop: spacing.xs,
+    textAlign: 'center',
   },
   memberCount: {
     ...typography.caption,
@@ -441,22 +408,6 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     fontWeight: '700',
   },
-  searchBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    minHeight: 46,
-    backgroundColor: colors.background,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
-    gap: spacing.sm,
-  },
-  searchInput: {
-    flex: 1,
-    color: colors.textPrimary,
-    fontSize: 14,
-  },
   memberRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -464,6 +415,7 @@ const styles = StyleSheet.create({
   },
   memberInfo: {
     flex: 1,
+    minWidth: 0,
     gap: 2,
   },
   memberName: {
@@ -489,6 +441,7 @@ const styles = StyleSheet.create({
     color: colors.primary,
     fontSize: 11,
     fontWeight: '700',
+    includeFontPadding: false,
   },
   addBtn: {
     paddingHorizontal: spacing.md,
@@ -500,6 +453,7 @@ const styles = StyleSheet.create({
     color: colors.white,
     fontSize: 12,
     fontWeight: '600',
+    includeFontPadding: false,
   },
   removeBtn: {
     paddingHorizontal: spacing.sm,
@@ -511,9 +465,7 @@ const styles = StyleSheet.create({
     color: colors.danger,
     fontSize: 12,
     fontWeight: '600',
-  },
-  leaveButton: {
-    borderColor: colors.danger,
+    includeFontPadding: false,
   },
 });
 

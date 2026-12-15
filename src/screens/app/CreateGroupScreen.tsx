@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import {
-  ActivityIndicator,
   FlatList,
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -14,6 +14,8 @@ import { userApi } from '../../api/userApi';
 import { AppButton } from '../../components/ui/AppButton';
 import { AppInput } from '../../components/ui/AppInput';
 import { FormErrorBanner } from '../../components/ui/FormErrorBanner';
+import { ScreenHeader } from '../../components/ui/ScreenHeader';
+import { SearchInput } from '../../components/ui/SearchInput';
 import { UserAvatar } from '../../components/ui/UserAvatar';
 import type { AppScreenProps } from '../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
@@ -135,127 +137,114 @@ export function CreateGroupScreen({
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <View style={styles.header}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-          hitSlop={8}
-          onPress={() => navigation.goBack()}
-          style={({ pressed }) => [
-            styles.backButton,
-            pressed && styles.backPressed,
-          ]}>
-          <Text style={styles.backText}>← Back</Text>
-        </Pressable>
+      <ScreenHeader title="New Group" onBack={() => navigation.goBack()} />
 
-        <Text style={styles.headerTitle}>New Group</Text>
-      </View>
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+        <View style={styles.formSection}>
+          <FormErrorBanner message={formError} />
 
-      <View style={styles.formSection}>
-        <FormErrorBanner message={formError} />
-
-        <AppInput
-          label="Group Name"
-          placeholder="e.g. Project Team"
-          value={groupName}
-          onChangeText={text => {
-            setGroupName(text);
-            if (nameError) {
-              setNameError(undefined);
-            }
-          }}
-          error={nameError}
-          editable={!isCreating}
-          maxLength={50}
-        />
-
-        <View style={styles.membersHeader}>
-          <Text style={styles.sectionLabel}>
-            Members ({selectedUsers.length} selected, min 2)
-          </Text>
-        </View>
-
-        {selectedUsers.length > 0 ? (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.chipsRow}>
-            {selectedUsers.map(member => (
-              <Pressable
-                key={member.id}
-                onPress={() => toggleMember(member)}
-                style={styles.memberChip}>
-                <Text style={styles.memberChipText}>{member.name}</Text>
-                <Text style={styles.memberChipRemove}>×</Text>
-              </Pressable>
-            ))}
-          </ScrollView>
-        ) : null}
-
-        <View style={styles.searchBox}>
-          <TextInput
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            placeholder="Search people to add..."
-            placeholderTextColor={colors.textMuted}
-            autoCapitalize="none"
-            autoCorrect={false}
-            style={styles.searchInput}
+          <AppInput
+            label="Group Name"
+            placeholder="e.g. Project Team"
+            value={groupName}
+            onChangeText={text => {
+              setGroupName(text);
+              if (nameError) {
+                setNameError(undefined);
+              }
+            }}
+            error={nameError}
+            editable={!isCreating}
+            maxLength={50}
           />
-          {isSearching ? (
-            <ActivityIndicator size="small" color={colors.primary} />
-          ) : null}
-        </View>
-      </View>
 
-      <FlatList
-        data={candidates}
-        keyExtractor={item => item.id}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.listContent}
-        renderItem={({ item }) => {
-          const isSelected = selectedUsers.some(u => u.id === item.id);
-          return (
-            <Pressable
-              onPress={() => toggleMember(item)}
-              style={({ pressed }) => [
-                styles.candidateRow,
-                isSelected && styles.candidateRowSelected,
-                pressed && styles.candidateRowPressed,
-              ]}>
-              <UserAvatar name={item.name} avatar={item.avatar} size={42} />
-              <View style={styles.candidateInfo}>
-                <Text style={styles.candidateName}>{item.name}</Text>
-                <Text style={styles.candidateEmail}>{item.email}</Text>
-              </View>
-              <View
-                style={[styles.checkbox, isSelected && styles.checkboxChecked]}>
-                {isSelected ? <Text style={styles.checkmark}>✓</Text> : null}
-              </View>
-            </Pressable>
-          );
-        }}
-        ListEmptyComponent={
-          <View style={styles.emptyBox}>
-            <Text style={styles.emptyText}>
-              {searchQuery.trim()
-                ? isSearching
-                  ? 'Searching...'
-                  : 'No matching users found.'
-                : 'Type a name or email above to add members.'}
+          <View style={styles.membersHeader}>
+            <Text style={styles.sectionLabel}>
+              Members ({selectedUsers.length} selected, min 2)
             </Text>
           </View>
-        }
-      />
 
-      <View style={styles.footer}>
-        <AppButton
-          label={`Create Group (${selectedUsers.length})`}
-          onPress={handleCreateGroup}
-          loading={isCreating}
-          disabled={isCreating}
+          {selectedUsers.length > 0 ? (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.chipsRow}>
+              {selectedUsers.map(member => (
+                <Pressable
+                  key={member.id}
+                  onPress={() => toggleMember(member)}
+                  style={styles.memberChip}>
+                  <Text style={styles.memberChipText}>{member.name}</Text>
+                  <Text style={styles.memberChipRemove}>×</Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+          ) : null}
+
+          <SearchInput
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            onClear={() => setSearchQuery('')}
+            isLoading={isSearching}
+            placeholder="Search people to add..."
+          />
+        </View>
+
+        <FlatList
+          data={candidates}
+          keyExtractor={item => item.id}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={styles.listContent}
+          renderItem={({ item }) => {
+            const isSelected = selectedUsers.some(u => u.id === item.id);
+            return (
+              <Pressable
+                onPress={() => toggleMember(item)}
+                style={({ pressed }) => [
+                  styles.candidateRow,
+                  isSelected && styles.candidateRowSelected,
+                  pressed && styles.candidateRowPressed,
+                ]}>
+                <UserAvatar name={item.name} avatar={item.avatar} size={42} />
+                <View style={styles.candidateInfo}>
+                  <Text style={styles.candidateName} numberOfLines={1}>
+                    {item.name}
+                  </Text>
+                  <Text style={styles.candidateEmail} numberOfLines={1}>
+                    {item.email}
+                  </Text>
+                </View>
+                <View
+                  style={[styles.checkbox, isSelected && styles.checkboxChecked]}>
+                  {isSelected ? <Text style={styles.checkmark}>✓</Text> : null}
+                </View>
+              </Pressable>
+            );
+          }}
+          ListEmptyComponent={
+            <View style={styles.emptyBox}>
+              <Text style={styles.emptyText}>
+                {searchQuery.trim()
+                  ? isSearching
+                    ? 'Searching...'
+                    : 'No matching users found.'
+                  : 'Type a name or email above to add members.'}
+              </Text>
+            </View>
+          }
         />
-      </View>
+
+        <View style={styles.footer}>
+          <AppButton
+            label={`Create Group (${selectedUsers.length})`}
+            onPress={handleCreateGroup}
+            loading={isCreating}
+            disabled={isCreating}
+          />
+        </View>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -265,33 +254,8 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.md,
-  },
-  backButton: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.sm,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  backPressed: {
-    backgroundColor: colors.surfaceElevated,
-  },
-  backText: {
-    ...typography.caption,
-    color: colors.textPrimary,
-    fontWeight: '600',
-  },
-  headerTitle: {
-    ...typography.title,
-    color: colors.textPrimary,
+  flex: {
+    flex: 1,
   },
   formSection: {
     paddingHorizontal: spacing.xl,
@@ -333,23 +297,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '700',
     lineHeight: 16,
-  },
-  searchBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    minHeight: 48,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.lg,
-    gap: spacing.sm,
-  },
-  searchInput: {
-    flex: 1,
-    color: colors.textPrimary,
-    fontSize: 15,
-    paddingVertical: spacing.sm,
+    includeFontPadding: false,
   },
   listContent: {
     flexGrow: 1,
@@ -376,6 +324,7 @@ const styles = StyleSheet.create({
   },
   candidateInfo: {
     flex: 1,
+    minWidth: 0,
     gap: 2,
   },
   candidateName: {
@@ -405,6 +354,7 @@ const styles = StyleSheet.create({
     color: colors.white,
     fontSize: 13,
     fontWeight: '700',
+    includeFontPadding: false,
   },
   emptyBox: {
     paddingVertical: spacing.xl,

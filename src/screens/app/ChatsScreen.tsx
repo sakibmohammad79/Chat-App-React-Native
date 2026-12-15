@@ -3,6 +3,7 @@ import React, { useCallback } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  Image,
   Pressable,
   RefreshControl,
   StyleSheet,
@@ -18,6 +19,8 @@ import type { AppScreenProps } from '../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { fetchConversations } from '../../store/slices/conversationSlice';
 import { colors, radius, spacing, typography } from '../../theme/tokens';
+
+const EMPTY_HERO = require('../../assets/images/welcome-hero.jpg');
 
 export function ChatsScreen({ navigation }: AppScreenProps<'Chats'>) {
   const dispatch = useAppDispatch();
@@ -63,6 +66,14 @@ export function ChatsScreen({ navigation }: AppScreenProps<'Chats'>) {
 
     return (
       <View style={styles.emptyBox}>
+        <View style={styles.emptyHeroFrame}>
+          <Image
+            source={EMPTY_HERO}
+            resizeMode="cover"
+            accessibilityIgnoresInvertColors
+            style={styles.emptyHeroImage}
+          />
+        </View>
         <Text style={styles.emptyTitle}>No conversations yet</Text>
         <Text style={styles.emptySubtitle}>
           Start a 1-to-1 chat or create a group with your contacts.
@@ -99,16 +110,30 @@ export function ChatsScreen({ navigation }: AppScreenProps<'Chats'>) {
               isOnline={user.isOnline}
             />
           </Pressable>
-          <View>
-            <Text style={styles.headerTitle}>Chats</Text>
-            <Text style={styles.headerSubtitle}>
-              {user.name} ·{' '}
-              {connectionStatus === 'connected'
-                ? 'Live'
-                : connectionStatus === 'connecting'
-                  ? 'Connecting...'
-                  : 'Offline'}
+          <View style={styles.headerTextGroup}>
+            <Text style={styles.headerTitle} numberOfLines={1}>
+              Chats
             </Text>
+            <View style={styles.subtitleRow}>
+              <View
+                style={[
+                  styles.connectionDot,
+                  connectionStatus === 'connected'
+                    ? styles.dotLive
+                    : connectionStatus === 'connecting'
+                      ? styles.dotConnecting
+                      : styles.dotOffline,
+                ]}
+              />
+              <Text style={styles.headerSubtitle} numberOfLines={1}>
+                {user.name} ·{' '}
+                {connectionStatus === 'connected'
+                  ? 'Live'
+                  : connectionStatus === 'connecting'
+                    ? 'Connecting...'
+                    : 'Offline'}
+              </Text>
+            </View>
           </View>
         </View>
 
@@ -182,7 +207,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: spacing.xl,
     paddingTop: spacing.md,
-    paddingBottom: spacing.lg,
+    paddingBottom: spacing.md,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
     gap: spacing.md,
   },
   headerLeft: {
@@ -190,20 +217,48 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
     flex: 1,
+    minWidth: 0,
+  },
+  headerTextGroup: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
   },
   headerTitle: {
     ...typography.title,
     color: colors.textPrimary,
+    includeFontPadding: false,
+  },
+  subtitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  connectionDot: {
+    width: 7,
+    height: 7,
+    borderRadius: radius.full,
+  },
+  dotLive: {
+    backgroundColor: colors.success,
+  },
+  dotConnecting: {
+    backgroundColor: colors.primary,
+  },
+  dotOffline: {
+    backgroundColor: colors.textMuted,
   },
   headerSubtitle: {
     ...typography.caption,
     color: colors.textMuted,
     fontSize: 12,
+    flex: 1,
   },
   headerActions: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
+    flexShrink: 0,
   },
   actionChip: {
     paddingHorizontal: spacing.md,
@@ -220,6 +275,7 @@ const styles = StyleSheet.create({
     ...typography.caption,
     color: colors.textPrimary,
     fontWeight: '600',
+    includeFontPadding: false,
   },
   actionChipPrimary: {
     paddingHorizontal: spacing.md,
@@ -234,14 +290,16 @@ const styles = StyleSheet.create({
     ...typography.caption,
     color: colors.white,
     fontWeight: '600',
+    includeFontPadding: false,
   },
   errorWrapper: {
     paddingHorizontal: spacing.xl,
-    paddingBottom: spacing.md,
+    paddingTop: spacing.md,
   },
   listContent: {
     flexGrow: 1,
     paddingHorizontal: spacing.xl,
+    paddingTop: spacing.md,
     paddingBottom: spacing.xl,
     gap: spacing.md,
   },
@@ -249,14 +307,30 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: spacing.xxl * 2,
+    paddingVertical: spacing.xl,
     gap: spacing.md,
+  },
+  emptyHeroFrame: {
+    width: '100%',
+    maxWidth: 260,
+    height: 146,
+    borderRadius: radius.lg,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: 'rgba(59, 130, 246, 0.24)',
+    backgroundColor: colors.background,
+    marginBottom: spacing.xs,
+  },
+  emptyHeroImage: {
+    width: '100%',
+    height: '100%',
   },
   emptyTitle: {
     ...typography.body,
     fontSize: 18,
     fontWeight: '700',
     color: colors.textPrimary,
+    textAlign: 'center',
   },
   emptySubtitle: {
     ...typography.caption,
@@ -266,6 +340,7 @@ const styles = StyleSheet.create({
   },
   emptyActions: {
     width: '100%',
+    maxWidth: 320,
     gap: spacing.md,
     marginTop: spacing.sm,
   },

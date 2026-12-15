@@ -87,6 +87,7 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
+    minWidth: 0,
     gap: 4,
   },
   topRow: {
@@ -139,6 +140,7 @@ const styles = StyleSheet.create({
     color: colors.white,
     fontSize: 11,
     fontWeight: '700',
+    includeFontPadding: false,
   },
 });
 

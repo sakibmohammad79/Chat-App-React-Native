@@ -1,66 +1,35 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
-import { colors, radius } from '../../theme/tokens';
+import { Image, StyleSheet, View } from 'react-native';
 
-export function BrandMark() {
+const APP_LOGO = require('../../assets/images/app-logo.jpg');
+
+interface BrandMarkProps {
+  size?: number;
+}
+
+export function BrandMark({ size = 84 }: BrandMarkProps) {
+  const borderRadius = Math.round(size * 0.28);
+
   return (
-    <View style={styles.outerRing}>
-      <View style={styles.bubble}>
-        <View style={styles.dotsRow}>
-          <View style={styles.dot} />
-          <View style={[styles.dot, styles.dotMid]} />
-          <View style={styles.dot} />
-        </View>
-        <View style={styles.tail} />
-      </View>
+    <View style={[styles.frame, { width: size, height: size, borderRadius }]}>
+      <Image
+        source={APP_LOGO}
+        resizeMode="cover"
+        style={[styles.image, { borderRadius: Math.max(0, borderRadius - 1) }]}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  outerRing: {
-    width: 84,
-    height: 84,
-    borderRadius: 28,
-    backgroundColor: colors.primarySoft,
+  frame: {
     borderWidth: 1,
-    borderColor: 'rgba(59, 130, 246, 0.28)',
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderColor: 'rgba(59, 130, 246, 0.3)',
+    overflow: 'hidden',
+    backgroundColor: '#0B1120',
   },
-  bubble: {
-    width: 48,
-    height: 38,
-    borderRadius: radius.lg,
-    borderBottomLeftRadius: 6,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  dotsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-  },
-  dot: {
-    width: 6,
-    height: 6,
-    borderRadius: radius.full,
-    backgroundColor: colors.white,
-    opacity: 0.95,
-  },
-  dotMid: {
-    opacity: 0.72,
-  },
-  tail: {
-    position: 'absolute',
-    bottom: -3,
-    left: 2,
-    width: 10,
-    height: 10,
-    backgroundColor: colors.primary,
-    transform: [{ rotate: '45deg' }],
-    borderRadius: 2,
+  image: {
+    width: '100%',
+    height: '100%',
   },
 });
-

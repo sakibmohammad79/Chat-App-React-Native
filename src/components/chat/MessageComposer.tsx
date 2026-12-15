@@ -145,6 +145,8 @@ const styles = StyleSheet.create({
     fontSize: 18,
     lineHeight: 20,
     fontWeight: '700',
+    includeFontPadding: false,
+    textAlign: 'center',
   },
   inputRow: {
     flexDirection: 'row',
@@ -182,6 +184,7 @@ const styles = StyleSheet.create({
     color: colors.white,
     fontSize: 14,
     fontWeight: '700',
+    includeFontPadding: false,
   },
 });
 

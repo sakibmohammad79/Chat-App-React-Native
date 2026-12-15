@@ -14,6 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { MessageActionModal } from '../../components/chat/MessageActionModal';
 import { MessageBubble } from '../../components/chat/MessageBubble';
 import { MessageComposer } from '../../components/chat/MessageComposer';
+import { BackButton } from '../../components/ui/BackButton';
 import { FormErrorBanner } from '../../components/ui/FormErrorBanner';
 import { UserAvatar } from '../../components/ui/UserAvatar';
 import type { AppScreenProps } from '../../navigation/types';
@@ -418,17 +419,7 @@ export function ConversationDetailScreen({
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <View style={styles.header}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Go back"
-            hitSlop={8}
-            onPress={() => navigation.goBack()}
-            style={({ pressed }) => [
-              styles.backButton,
-              pressed && styles.backPressed,
-            ]}>
-            <Text style={styles.backText}>←</Text>
-          </Pressable>
+          <BackButton onPress={() => navigation.goBack()} />
 
           <Pressable style={styles.headerCenter} onPress={handleOpenInfo}>
             <UserAvatar
@@ -442,25 +433,22 @@ export function ConversationDetailScreen({
               <Text style={styles.headerTitle} numberOfLines={1}>
                 {display.title}
               </Text>
-              <Text
-                style={[
-                  styles.headerSubtitle,
-                  typingText ? styles.headerTyping : null,
-                ]}
-                numberOfLines={1}>
-                {typingText ?? display.subtitle}
+              <Text style={styles.headerSubtitle} numberOfLines={1}>
+                {display.subtitle}
               </Text>
             </View>
           </Pressable>
 
-          {conversation.isGroup ? (
+          {conversation.isGroup || peer ? (
             <Pressable
               onPress={handleOpenInfo}
               style={({ pressed }) => [
                 styles.infoBtn,
                 pressed && styles.backPressed,
               ]}>
-              <Text style={styles.infoBtnText}>Group</Text>
+              <Text style={styles.infoBtnText}>
+                {conversation.isGroup ? 'Group' : 'Info'}
+              </Text>
             </Pressable>
           ) : null}
         </View>
@@ -533,30 +521,19 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
-  backButton: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.sm,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
   backPressed: {
     backgroundColor: colors.surfaceElevated,
   },
-  backText: {
-    color: colors.textPrimary,
-    fontSize: 16,
-    fontWeight: '700',
-  },
   headerCenter: {
     flex: 1,
+    minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
   },
   headerInfo: {
     flex: 1,
+    minWidth: 0,
   },
   headerTitle: {
     ...typography.body,
@@ -585,6 +562,7 @@ const styles = StyleSheet.create({
     ...typography.caption,
     color: colors.primary,
     fontWeight: '600',
+    includeFontPadding: false,
   },
   errorBox: {
     paddingHorizontal: spacing.lg,
@@ -628,6 +606,7 @@ const styles = StyleSheet.create({
     fontSize: 17,
     fontWeight: '700',
     color: colors.textPrimary,
+    textAlign: 'center',
   },
   emptySubtitle: {
     ...typography.caption,

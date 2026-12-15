@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppButton } from '../../components/ui/AppButton';
 import { FormErrorBanner } from '../../components/ui/FormErrorBanner';
+import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { UserAvatar } from '../../components/ui/UserAvatar';
 import type { AppScreenProps } from '../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
@@ -56,21 +57,7 @@ export function UserProfileScreen({
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <View style={styles.header}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-          hitSlop={8}
-          onPress={() => navigation.goBack()}
-          style={({ pressed }) => [
-            styles.backButton,
-            pressed && styles.backPressed,
-          ]}>
-          <Text style={styles.backText}>← Back</Text>
-        </Pressable>
-
-        <Text style={styles.headerTitle}>User Profile</Text>
-      </View>
+      <ScreenHeader title="User Profile" onBack={() => navigation.goBack()} />
 
       <ScrollView
         contentContainerStyle={styles.content}
@@ -139,34 +126,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.md,
-  },
-  backButton: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.sm,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  backPressed: {
-    backgroundColor: colors.surfaceElevated,
-  },
-  backText: {
-    ...typography.caption,
-    color: colors.textPrimary,
-    fontWeight: '600',
-  },
-  headerTitle: {
-    ...typography.title,
-    color: colors.textPrimary,
-  },
   content: {
     paddingHorizontal: spacing.xl,
     paddingTop: spacing.md,
@@ -186,11 +145,13 @@ const styles = StyleSheet.create({
     ...typography.title,
     color: colors.textPrimary,
     marginTop: spacing.sm,
+    textAlign: 'center',
   },
   email: {
     ...typography.caption,
     color: colors.textSecondary,
     fontSize: 14,
+    textAlign: 'center',
   },
   statusBadge: {
     marginTop: spacing.sm,
