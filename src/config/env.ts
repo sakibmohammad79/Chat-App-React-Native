@@ -9,9 +9,9 @@ const BASE_ORIGIN = __DEV__
   ? `http://${DEV_HOST}:${DEV_PORT}`
   : PROD_ORIGIN;
 
-// Render free tier can take ~30-45s on cold start after inactivity.
+// Render free tier cold start observed at ~52s, so allow 65s timeout.
 export const ENV = {
   API_BASE_URL: `${BASE_ORIGIN}${API_PREFIX}`,
   SOCKET_URL: BASE_ORIGIN,
-  REQUEST_TIMEOUT_MS: 45000,
+  REQUEST_TIMEOUT_MS: 65000,
 } as const;

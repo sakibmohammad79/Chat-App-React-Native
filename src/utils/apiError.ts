@@ -1,4 +1,5 @@
 import type { AxiosError } from 'axios';
+import { ENV } from '../config/env';
 import type { ApiErrorBody } from '../types/auth.types';
 
 export interface ParsedApiError {
@@ -10,16 +11,22 @@ export interface ParsedApiError {
 export function parseApiError(error: unknown): ParsedApiError {
   const axiosError = error as AxiosError<ApiErrorBody | string> | undefined;
 
-  if (axiosError?.code === 'ECONNABORTED') {
+  if (
+    axiosError?.code === 'ECONNABORTED' ||
+    axiosError?.code === 'ETIMEDOUT'
+  ) {
     return {
-      message: 'Request timed out. Please try again.',
+      message: 'Server is waking up or timed out. Please try again in a moment.',
     };
   }
 
   if (!axiosError?.response) {
+    const detail = axiosError?.message || axiosError?.code;
+    const host = ENV.API_BASE_URL.replace(/^https?:\/\//, '').split('/')[0];
     return {
-      message:
-        'Unable to reach server. Check your internet connection and try again.',
+      message: detail
+        ? `Unable to reach server (${host}): ${detail}. Check your internet connection and try again.`
+        : `Unable to reach server (${host}). Check your internet connection and try again.`,
     };
   }
 
@@ -71,4 +78,3 @@ export function parseApiError(error: unknown): ParsedApiError {
     message: 'Something went wrong. Please try again.',
   };
 }
-
