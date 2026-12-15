@@ -4,11 +4,13 @@
   "private": true,
   "scripts": {
     "android": "react-native run-android",
+    "android:release": "node -e \"require('child_process').execSync(process.platform === 'win32' ? '.\\\\gradlew.bat assembleRelease' : './gradlew assembleRelease', { cwd: 'android', stdio: 'inherit' })\"",
     "ios": "react-native run-ios",
     "ios:clear-prebuild-caches": "rm -rf $HOME/Library/Caches/ReactNative",
     "lint": "eslint .",
     "start": "react-native start",
-    "test": "jest"
+    "test": "jest",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@react-native/new-app-screen": "0.89.0",
