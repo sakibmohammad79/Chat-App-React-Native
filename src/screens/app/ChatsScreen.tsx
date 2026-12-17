@@ -1,5 +1,5 @@
 import { useFocusEffect } from '@react-navigation/native';
-import React, { useCallback } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -14,11 +14,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ConversationListItem } from '../../components/chat/ConversationListItem';
 import { AppButton } from '../../components/ui/AppButton';
 import { FormErrorBanner } from '../../components/ui/FormErrorBanner';
+import { SearchInput } from '../../components/ui/SearchInput';
 import { UserAvatar } from '../../components/ui/UserAvatar';
 import type { AppScreenProps } from '../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { fetchConversations } from '../../store/slices/conversationSlice';
 import { colors, radius, spacing, typography } from '../../theme/tokens';
+import { filterConversations } from '../../utils/conversationHelpers';
 
 const EMPTY_HERO = require('../../assets/images/welcome-hero.jpg');
 
@@ -31,12 +33,20 @@ export function ChatsScreen({ navigation }: AppScreenProps<'Chats'>) {
   const connectionStatus = useAppSelector(
     state => state.realtime.connectionStatus,
   );
+  const [searchQuery, setSearchQuery] = useState('');
 
   useFocusEffect(
     useCallback(() => {
       dispatch(fetchConversations({ silent: items.length > 0 }));
     }, [dispatch, items.length]),
   );
+
+  const filteredItems = useMemo(() => {
+    if (!user) {
+      return [];
+    }
+    return filterConversations(items, user.id, searchQuery);
+  }, [items, searchQuery, user]);
 
   if (!user) {
     return null;
@@ -60,6 +70,24 @@ export function ChatsScreen({ navigation }: AppScreenProps<'Chats'>) {
             variant="secondary"
             onPress={() => dispatch(fetchConversations())}
           />
+        </View>
+      );
+    }
+
+    if (items.length > 0 && searchQuery.trim().length > 0) {
+      return (
+        <View style={styles.emptyBox}>
+          <Text style={styles.emptyTitle}>No matching chats</Text>
+          <Text style={styles.emptySubtitle}>
+            No conversations matched &quot;{searchQuery.trim()}&quot;.
+          </Text>
+          <View style={styles.emptyActions}>
+            <AppButton
+              label="Clear Search"
+              variant="secondary"
+              onPress={() => setSearchQuery('')}
+            />
+          </View>
         </View>
       );
     }
@@ -158,6 +186,18 @@ export function ChatsScreen({ navigation }: AppScreenProps<'Chats'>) {
         </View>
       </View>
 
+      {items.length > 0 ? (
+        <View style={styles.searchWrapper}>
+          <SearchInput
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            onClear={() => setSearchQuery('')}
+            placeholder="Search chats or messages..."
+            returnKeyType="search"
+          />
+        </View>
+      ) : null}
+
       {listError ? (
         <View style={styles.errorWrapper}>
           <FormErrorBanner message={listError} />
@@ -165,8 +205,9 @@ export function ChatsScreen({ navigation }: AppScreenProps<'Chats'>) {
       ) : null}
 
       <FlatList
-        data={items}
+        data={filteredItems}
         keyExtractor={item => item.id}
+        keyboardShouldPersistTaps="handled"
         renderItem={({ item }) => (
           <ConversationListItem
             conversation={item}
@@ -291,6 +332,10 @@ const styles = StyleSheet.create({
     color: colors.white,
     fontWeight: '600',
     includeFontPadding: false,
+  },
+  searchWrapper: {
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.md,
   },
   errorWrapper: {
     paddingHorizontal: spacing.xl,

@@ -4,6 +4,8 @@ import {
   Alert,
   FlatList,
   KeyboardAvoidingView,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
   Platform,
   Pressable,
   StyleSheet,
@@ -48,6 +50,10 @@ import {
   getPeerMember,
   isUserGroupAdmin,
 } from '../../utils/conversationHelpers';
+import {
+  buildInvertedChatItems,
+  type ChatFeedItem,
+} from '../../utils/messageHelpers';
 
 const EMPTY_BUCKET = {
   items: [] as Message[],
@@ -90,7 +96,9 @@ export function ConversationDetailScreen({
   const [editingMessage, setEditingMessage] = useState<Message | null>(null);
   const [selectedMessage, setSelectedMessage] = useState<Message | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [showScrollToBottom, setShowScrollToBottom] = useState(false);
 
+  const flatListRef = useRef<FlatList<ChatFeedItem>>(null);
   const isTypingRef = useRef(false);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastSeenMarkedRef = useRef<string | null>(null);
@@ -149,10 +157,14 @@ export function ConversationDetailScreen({
     }
   }, [conversationId, currentUser, latestMessage]);
 
-  const invertedMessages = useMemo(
-    () => [...bucket.items].reverse(),
+  const chatFeedItems = useMemo(
+    () => buildInvertedChatItems(bucket.items),
     [bucket.items],
   );
+
+  useEffect(() => {
+    setShowScrollToBottom(false);
+  }, [conversationId]);
 
   if (!currentUser || !conversation) {
     return (
@@ -371,14 +383,24 @@ export function ConversationDetailScreen({
       );
     }
 
+    const handleListScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const shouldShow = event.nativeEvent.contentOffset.y > 220;
+      if (shouldShow !== showScrollToBottom) {
+        setShowScrollToBottom(shouldShow);
+      }
+    };
+
     return (
       <FlatList
-        data={invertedMessages}
+        ref={flatListRef}
+        data={chatFeedItems}
         inverted
         keyExtractor={item => item.id}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.messagesList}
+        onScroll={handleListScroll}
+        scrollEventThrottle={16}
         onEndReached={handleLoadOlder}
         onEndReachedThreshold={0.35}
         ListHeaderComponent={
@@ -388,20 +410,28 @@ export function ConversationDetailScreen({
             </Text>
           ) : undefined
         }
-        renderItem={({ item }) => (
-          <MessageBubble
-            message={item}
-            isMine={item.sender.id === currentUser.id}
-            isGroup={conversation.isGroup}
-            currentUserId={currentUser.id}
-            onLongPress={msg => {
-              if (!msg.isDeleted) {
-                setSelectedMessage(msg);
-              }
-            }}
-            onToggleReaction={handleToggleReaction}
-          />
-        )}
+        renderItem={({ item }) =>
+          item.kind === 'date' ? (
+            <View style={styles.dateDividerWrap}>
+              <View style={styles.dateDividerPill}>
+                <Text style={styles.dateDividerText}>{item.label}</Text>
+              </View>
+            </View>
+          ) : (
+            <MessageBubble
+              message={item.message}
+              isMine={item.message.sender.id === currentUser.id}
+              isGroup={conversation.isGroup}
+              currentUserId={currentUser.id}
+              onLongPress={msg => {
+                if (!msg.isDeleted) {
+                  setSelectedMessage(msg);
+                }
+              }}
+              onToggleReaction={handleToggleReaction}
+            />
+          )
+        }
         ListFooterComponent={
           bucket.status === 'loadingMore' ? (
             <View style={styles.loadMoreIndicator}>
@@ -411,6 +441,11 @@ export function ConversationDetailScreen({
         }
       />
     );
+  };
+
+  const handleScrollToBottom = () => {
+    flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
+    setShowScrollToBottom(false);
   };
 
   return (
@@ -459,7 +494,22 @@ export function ConversationDetailScreen({
           </View>
         ) : null}
 
-        <View style={styles.flex}>{renderMessageArea()}</View>
+        <View style={styles.flex}>
+          {renderMessageArea()}
+          {showScrollToBottom && bucket.items.length > 0 ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Scroll to latest messages"
+              hitSlop={8}
+              onPress={handleScrollToBottom}
+              style={({ pressed }) => [
+                styles.scrollBottomBtn,
+                pressed && styles.scrollBottomPressed,
+              ]}>
+              <View style={styles.scrollBottomChevron} />
+            </Pressable>
+          ) : null}
+        </View>
 
         {typingText ? (
           <View style={styles.typingStrip}>
@@ -583,6 +633,56 @@ const styles = StyleSheet.create({
   loadMoreIndicator: {
     paddingVertical: spacing.md,
     alignItems: 'center',
+  },
+  dateDividerWrap: {
+    alignItems: 'center',
+    paddingVertical: spacing.md,
+  },
+  dateDividerPill: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs + 1,
+    borderRadius: radius.full,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  dateDividerText: {
+    ...typography.caption,
+    fontSize: 12,
+    color: colors.textSecondary,
+    fontWeight: '600',
+    includeFontPadding: false,
+  },
+  scrollBottomBtn: {
+    position: 'absolute',
+    right: spacing.lg,
+    bottom: spacing.lg,
+    width: 40,
+    height: 40,
+    borderRadius: radius.full,
+    backgroundColor: colors.surfaceElevated,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.28,
+    shadowRadius: 4,
+  },
+  scrollBottomPressed: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+  },
+  scrollBottomChevron: {
+    width: 9,
+    height: 9,
+    borderRightWidth: 2,
+    borderBottomWidth: 2,
+    borderColor: colors.textPrimary,
+    transform: [{ rotate: '45deg' }],
+    marginBottom: 3,
   },
   typingStrip: {
     paddingHorizontal: spacing.lg,

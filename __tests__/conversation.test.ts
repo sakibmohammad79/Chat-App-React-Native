@@ -1,4 +1,5 @@
 import {
+  filterConversations,
   getConversationDisplay,
   getLastMessagePreview,
   isUserGroupAdmin,
@@ -75,6 +76,14 @@ describe('conversationHelpers & validation', () => {
     expect(
       validateCreateGroupForm({ name: 'Team Chat', memberCount: 2 }),
     ).toEqual({});
+  });
+
+  it('filters conversations by peer name, email, or last message', () => {
+    const list = [samplePrivateConv];
+    expect(filterConversations(list, 'u1', '')).toHaveLength(1);
+    expect(filterConversations(list, 'u1', 'sakib')).toHaveLength(1);
+    expect(filterConversations(list, 'u1', 'hey there')).toHaveLength(1);
+    expect(filterConversations(list, 'u1', 'unknown')).toHaveLength(0);
   });
 });
 

@@ -103,3 +103,40 @@ export function isUserGroupAdmin(
   );
 }
 
+/** Filters conversations by title, member identity, or last message preview. */
+export function filterConversations(
+  conversations: Conversation[],
+  currentUserId: string,
+  query: string,
+): Conversation[] {
+  const normalized = query.trim().toLowerCase();
+  if (!normalized) {
+    return conversations;
+  }
+
+  return conversations.filter(conversation => {
+    const title = getConversationDisplay(
+      conversation,
+      currentUserId,
+    ).title.toLowerCase();
+    if (title.includes(normalized)) {
+      return true;
+    }
+
+    const preview = getLastMessagePreview(
+      conversation,
+      currentUserId,
+    ).toLowerCase();
+    if (preview.includes(normalized)) {
+      return true;
+    }
+
+    return conversation.members.some(
+      member =>
+        member.user.id !== currentUserId &&
+        (member.user.name.toLowerCase().includes(normalized) ||
+          member.user.email.toLowerCase().includes(normalized)),
+    );
+  });
+}
+

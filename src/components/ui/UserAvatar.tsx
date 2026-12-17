@@ -46,7 +46,8 @@ export function UserAvatar({
           style={[
             styles.fallback,
             { width: size, height: size, borderRadius: size / 2 },
-          ]}>
+          ]}
+        >
           <Text style={[styles.initials, { fontSize }]}>
             {getInitials(name)}
           </Text>
@@ -97,4 +98,3 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
   },
 });
-
